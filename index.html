@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027 | لولي 🤍</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Amiri & Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            midnight: '#080c18',
+            plum: '#221026',
+            gold: '#f5c97a',
+            'gold-light': '#ffe8b8',
+            rosegold: '#e8a598',
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            amiri: ['Amiri', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 20% 20%, #1c1028 0%, #080c18 55%, #120b1a 100%);
+      color: #fdf6ec;
+      font-family: 'Cairo', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Ultra-minimal Intro Overlay */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 42%, #24122e 0%, #090d1b 70%);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #intro-overlay.hidden-overlay {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Interactive stars & fireworks canvas */
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Midnight / plum glassmorphism */
+    .glass-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(34, 16, 38, 0.52));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(245, 201, 122, 0.24);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36), inset 0 0 18px rgba(245, 201, 122, 0.04);
+    }
+
+    .gold-text {
+      background: linear-gradient(120deg, #f5c97a 0%, #ffe8b8 45%, #e8a598 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .glow-badge {
+      box-shadow: 0 0 24px rgba(245, 201, 122, 0.32), 0 0 55px rgba(232, 165, 152, 0.18);
+      animation: pulseGlow 3.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(245, 201, 122, 0.3), 0 0 42px rgba(232, 165, 152, 0.14); }
+      50% { box-shadow: 0 0 36px rgba(245, 201, 122, 0.55), 0 0 70px rgba(232, 165, 152, 0.3); }
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f5c97a 0%, #e8a598 100%);
+      color: #080c18;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(245, 201, 122, 0.42);
+    }
+
+    /* Interactive Envelope */
+    .envelope-container {
+      perspective: 1200px;
+      cursor: pointer;
+    }
+
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+      clip-path: polygon(0 0, 100% 0, 50% 64%);
+    }
+
+    .envelope-open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .letter-content {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.85s ease, opacity 0.75s ease 0.18s, transform 0.75s ease 0.12s;
+      transform: translateY(16px);
+    }
+
+    .envelope-open .letter-content {
+      max-height: 950px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Compact Memory Flip Cards: start face-down (flipped), click-only */
+    .flip-card {
+      perspective: 1000px;
+      cursor: pointer;
+      height: 196px;
+    }
+
+    .flip-card-lg {
+      perspective: 1200px;
+      cursor: pointer;
+      height: 395px;
+    }
+
+    @media (max-width: 639px) {
+      .flip-card {
+        height: 182px;
+      }
+      .flip-card-lg {
+        height: 365px;
+      }
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.75s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-card-inner,
+    .flip-card-lg.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front,
+    .flip-card-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.25rem;
+    }
+
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Floating music status pill */
+    #audio-pill {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 80;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 9999px;
+      background: rgba(16, 12, 28, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(245, 201, 122, 0.45);
+      color: #ffe8b8;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    .audio-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    #audio-pill.playing .audio-dot {
+      background: #f5c97a;
+      box-shadow: 0 0 9px #f5c97a;
+    }
+
+    #audio-pill.muted .audio-dot {
+      background: #e8a598;
+      box-shadow: 0 0 9px rgba(232, 165, 152, 0.75);
+    }
+
+    .floating-wish {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      animation: floatToStars 4.2s ease-in forwards;
+      text-shadow: 0 0 18px rgba(245, 201, 122, 0.8);
+    }
+
+    @keyframes floatToStars {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      50% { opacity: 0.95; transform: translate(-50%, -220px) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -540px) scale(0.5); }
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-gold/30 selection:text-gold-light">
+
+  <!-- Ultra-minimal Intro Overlay -->
+  <div id="intro-overlay" role="dialog" aria-label="إلى لولي">
+    <div class="text-5xl select-none" aria-hidden="true">🤍</div>
+    <h2 class="font-amiri text-4xl sm:text-5xl font-bold gold-text text-center">إلى لولي 🤍</h2>
+    <button id="enter-site-btn" type="button" class="btn-gold px-8 py-3 rounded-full font-bold text-base shadow-xl cursor-pointer">
+      اضغطي للدخول
+    </button>
+  </div>
+
+  <!-- Background Audio: إليسا - حكايتي معاك (50% volume, playsinline, no re-triggering) -->
+  <audio id="bg-music" loop preload="auto" playsinline>
+    <source src="https://files.catbox.moe/cvd72m.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Floating Music Status Pill -->
+  <button id="audio-pill" type="button" class="needs-tap" aria-label="حالة الأغنية: تشغيل أو كتم أو إيقاف">
+    <span class="audio-dot" aria-hidden="true"></span>
+    <span id="audio-pill-label">الأغنية شغالة • إيقاف</span>
+    <span id="audio-tap-hint" class="hidden text-[11px] text-rosegold font-normal">• اضغطي لتشغيل الصوت</span>
+  </button>
+
+  <!-- Interactive Star & Fireworks Canvas -->
+  <canvas id="sky-canvas"></canvas>
+
+  <!-- Ambient Glow Orbs -->
+  <div class="fixed top-[-120px] right-[-100px] w-80 h-80 rounded-full bg-plum/60 blur-3xl pointer-events-none z-0"></div>
+  <div class="fixed bottom-[-120px] left-[-100px] w-96 h-96 rounded-full bg-rosegold/15 blur-3xl pointer-events-none z-0"></div>
+
+  <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+
+    <!-- 1. TOP HAPPY NEW YEAR 2027 HEADER FOR LOLY + COUNTDOWN + ENVELOPE -->
+    <section class="pt-12 pb-14 sm:pt-16 sm:pb-18 text-center">
+      <div class="glow-badge inline-flex items-center gap-2 px-5 py-1.5 rounded-full border border-gold/50 bg-midnight/65 backdrop-blur-md mb-5">
+        <span class="text-rosegold text-sm">✦</span>
+        <span class="font-amiri text-xl sm:text-2xl font-bold gold-text tracking-widest">Happy New Year 2027 • Loly</span>
+        <span class="text-rosegold text-sm">✦</span>
+      </div>
+
+      <h1 class="font-amiri text-4xl sm:text-6xl font-bold leading-tight mb-3">
+        <span class="gold-text">سنة جديدة سعيدة يا لولي 🤍</span>
+      </h1>
+      <p class="text-sm sm:text-lg text-gold-light/85 max-w-2xl mx-auto leading-relaxed mb-8 font-light">
+        سنة بتعدي وسنة جديدة بتبدأ... وأنا كل أمنيتي إنك تفضلي معايا، منورة دنيتي، وأول حاجة بشوفها في حياتي.
+      </p>
+
+      <!-- Live Countdown to 2027-01-01T00:00:00 -->
+      <div id="countdown-wrapper" class="w-full max-w-2xl mx-auto mb-8">
+        <p class="text-xs sm:text-sm text-rosegold/90 tracking-wide mb-3 font-medium">العد التنازلي لبداية 2027</p>
+        <div id="countdown-grid" class="grid grid-cols-4 gap-2 sm:gap-4">
+          <div class="glass-card rounded-2xl p-3 sm:p-4">
+            <div id="days" class="font-amiri text-3xl sm:text-5xl font-bold gold-text">00</div>
+            <div class="text-xs sm:text-sm text-gold-light/70 mt-1">يوم</div>
+          </div>
+          <div class="glass-card rounded-2xl p-3 sm:p-4">
+            <div id="hours" class="font-amiri text-3xl sm:text-5xl font-bold gold-text">00</div>
+            <div class="text-xs sm:text-sm text-gold-light/70 mt-1">ساعة</div>
+          </div>
+          <div class="glass-card rounded-2xl p-3 sm:p-4">
+            <div id="minutes" class="font-amiri text-3xl sm:text-5xl font-bold gold-text">00</div>
+            <div class="text-xs sm:text-sm text-gold-light/70 mt-1">دقيقة</div>
+          </div>
+          <div class="glass-card rounded-2xl p-3 sm:p-4">
+            <div id="seconds" class="font-amiri text-3xl sm:text-5xl font-bold gold-text">00</div>
+            <div class="text-xs sm:text-sm text-gold-light/70 mt-1">ثانية</div>
+          </div>
+        </div>
+        <div id="new-year-message" class="hidden glass-card rounded-3xl p-6 sm:p-8 border-gold/50">
+          <h2 class="font-amiri text-3xl sm:text-5xl font-bold gold-text">سنة سعيدة علينا يا لولي! 🤍</h2>
+          <p class="text-gold-light/85 mt-3 text-base sm:text-lg">أهلاً بـ 2027... كل سنة وإنتي طيبة.</p>
+        </div>
+      </div>
+
+      <!-- Quick Navigation -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-10">
+        <a href="#love-letter" class="btn-gold px-6 py-2.5 rounded-full font-bold text-sm shadow-lg">
+          الظرف والرسالة 💌
+        </a>
+        <a href="#memories" class="px-6 py-2.5 rounded-full font-bold text-sm border border-gold/45 text-gold-light bg-plum/50 hover:bg-plum/80 transition-all">
+          كروت الذكريات ✨
+        </a>
+        <a href="#best-gift" class="px-6 py-2.5 rounded-full font-bold text-sm border border-gold/45 text-gold-light bg-plum/50 hover:bg-plum/80 transition-all">
+          اجمل هديه 🎁
+        </a>
+        <button id="fireworks-btn" type="button" class="px-6 py-2.5 rounded-full font-bold text-sm border border-rosegold/50 text-rosegold bg-midnight/60 hover:bg-plum/70 transition-all cursor-pointer">
+          ألعاب نارية 🎆
+        </button>
+      </div>
+
+      <!-- Interactive Envelope / Letter -->
+      <div id="love-letter" class="max-w-2xl mx-auto">
+        <div id="envelope" class="envelope-container glass-card rounded-3xl overflow-hidden border border-gold/35 shadow-2xl">
+          <div class="relative bg-gradient-to-b from-plum/90 to-midnight/90 px-6 py-7 text-center">
+            <div class="envelope-flap absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-gold/25 to-transparent pointer-events-none"></div>
+            <div class="relative z-10 inline-flex flex-col items-center gap-2.5">
+              <div class="w-14 h-14 rounded-full bg-gradient-to-br from-rosegold to-amber-700 border-2 border-gold/70 shadow-[0_0_22px_rgba(232,165,152,0.45)] flex items-center justify-center text-2xl">
+                🤍
+              </div>
+              <span id="envelope-hint" class="text-sm text-gold-light/90 font-medium">اضغطي على الظرف لفتح الرسالة ✨</span>
+            </div>
+          </div>
+
+          <div class="letter-content px-6 sm:px-9 pb-8 pt-2 bg-gradient-to-b from-midnight/80 to-plum/50">
+            <div class="border-t border-gold/20 pt-6 text-right space-y-4 font-amiri text-xl sm:text-2xl leading-relaxed text-gold-light/95">
+              <p class="text-rosegold font-bold">لولي،</p>
+              <p>
+                وإحنا بنستقبل <span class="text-gold font-bold">2027</span>، حبيت أقولك شكراً على وجودك في حياتي، وعلى كل ضحكة حلوة، وكل لحظة هادية خلت الأيام أجمل بكتير.
+              </p>
+              <p>
+                يا رب السنة الجديدة تكون كلها خير وفرح ونجاح ليكي، وتحققي فيها كل اللي بتحلمي بيه.
+              </p>
+              <p class="pt-2 text-left gold-text font-bold">كل سنة وإنتي طيبة يا أجمل لولي ❤️</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. COMPACT MEMORY FLIP CARDS -->
+    <section id="memories" class="py-10 sm:py-14">
+      <div class="text-center mb-7">
+        <span class="text-rosegold text-xs sm:text-sm tracking-widest">✦ ذكرياتنا ✦</span>
+        <h2 class="font-amiri text-3xl sm:text-4xl font-bold gold-text mt-1">كروت الذكريات</h2>
+        <p class="text-gold-light/70 text-xs sm:text-sm mt-1">الكروت مقلوبة — دوسي على أي كارت عشان تفتحيه</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 max-w-4xl mx-auto">
+        <div class="flip-card flipped" role="button" tabindex="0" aria-label="كارت ذكرى 1" onclick="toggleMemoryCard(this)" onkeydown="handleCardKey(event, this)">
+          <div class="flip-card-inner">
+            <div class="flip-card-front glass-card flex flex-col items-center justify-center p-5 text-center border-gold/45">
+              <div class="text-3xl mb-2">🌙</div>
+              <h3 class="font-amiri text-xl font-bold gold-text">أجمل لحظة في السنة</h3>
+              <p class="font-amiri text-base sm:text-lg leading-relaxed text-gold-light mt-2">
+                اللحظة اللي بتضحكي فيها وبشوفك مبسوطة، وبتنسيني أي تعب.
+              </p>
+              <span class="text-[11px] text-rosegold/80 mt-2">دوسي لقفل الكارت</span>
+            </div>
+            <div class="flip-card-back glass-card flex flex-col items-center justify-center p-5 text-center bg-plum/90 border-gold/45">
+              <div class="text-3xl mb-2">🔒</div>
+              <h3 class="font-amiri text-xl font-bold gold-text">ذكرى مقفولة</h3>
+              <span class="text-xs text-rosegold mt-2">دوسي لفتح الكارت ✨</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card flipped" role="button" tabindex="0" aria-label="كارت ذكرى 2" onclick="toggleMemoryCard(this)" onkeydown="handleCardKey(event, this)">
+          <div class="flip-card-inner">
+            <div class="flip-card-front glass-card flex flex-col items-center justify-center p-5 text-center border-gold/45">
+              <div class="text-3xl mb-2">💛</div>
+              <h3 class="font-amiri text-xl font-bold gold-text">أكتر حاجة بتفرحني</h3>
+              <p class="font-amiri text-base sm:text-lg leading-relaxed text-gold-light mt-2">
+                ضحكتك الحلوة وكلامك اللي بيهوّن عليا في كل حاجة.
+              </p>
+              <span class="text-[11px] text-rosegold/80 mt-2">دوسي لقفل الكارت</span>
+            </div>
+            <div class="flip-card-back glass-card flex flex-col items-center justify-center p-5 text-center bg-plum/90 border-gold/45">
+              <div class="text-3xl mb-2">🔒</div>
+              <h3 class="font-amiri text-xl font-bold gold-text">ذكرى مقفولة</h3>
+              <span class="text-xs text-rosegold mt-2">دوسي لفتح الكارت ✨</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card flipped" role="button" tabindex="0" aria-label="كارت ذكرى 3" onclick="toggleMemoryCard(this)" onkeydown="handleCardKey(event, this)">
+          <div class="flip-card-inner">
+            <div class="flip-card-front glass-card flex flex-col items-center justify-center p-5 text-center border-gold/45">
+              <div class="text-3xl mb-2">✨</div>
+              <h3 class="font-amiri text-xl font-bold gold-text">وعد 2027</h3>
+              <p class="font-amiri text-base sm:text-lg leading-relaxed text-gold-light mt-2">
+                نفضل دايماً سوا في كل فرحة وخطوة جديدة.
+              </p>
+              <span class="text-[11px] text-rosegold/80 mt-2">دوسي لقفل الكارت</span>
+            </div>
+            <div class="flip-card-back glass-card flex flex-col items-center justify-center p-5 text-center bg-plum/90 border-gold/45">
+              <div class="text-3xl mb-2">🔒</div>
+              <h3 class="font-amiri text-xl font-bold gold-text">ذكرى مقفولة</h3>
+              <span class="text-xs text-rosegold mt-2">دوسي لفتح الكارت ✨</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. LARGE 3D FLIP CARD: اجمل هديه 🎁 (Video strictly muted, preload="none" so audio never stutters) -->
+    <section id="best-gift" class="py-10 sm:py-14">
+      <div class="max-w-2xl mx-auto">
+        <div class="flip-card-lg" role="button" tabindex="0" aria-label="اجمل هديه" onclick="toggleGiftCard()" onkeydown="handleGiftKey(event)">
+          <div class="flip-card-inner">
+            <div class="flip-card-front glass-card flex flex-col items-center justify-center p-7 text-center border-gold/40">
+              <div class="text-5xl sm:text-6xl mb-3">🎁</div>
+              <h2 class="font-amiri text-4xl sm:text-5xl font-bold gold-text">اجمل هديه 🎁</h2>
+              <p class="text-gold-light/75 text-sm sm:text-base mt-2.5 max-w-md">
+                دوسي على الكارت عشان يلف ويشتغل الفيديو بصمت، وأغنية إليسا تفضل شغالة زي ما هي.
+              </p>
+              <span class="text-xs sm:text-sm text-rosegold mt-4">اضغطي لقلب الكارت ✨</span>
+            </div>
+
+            <div class="flip-card-back glass-card flex flex-col justify-between p-4 sm:p-6 bg-plum/90 border-gold/50" onclick="event.stopPropagation()">
+              <div class="flex items-center justify-between gap-3 mb-2.5">
+                <h3 class="font-amiri text-2xl sm:text-3xl font-bold gold-text">اجمل هديه 🎁</h3>
+                <button
+                  type="button"
+                  onclick="toggleGiftCard(false)"
+                  class="px-3 py-1 rounded-full text-xs border border-gold/40 bg-midnight/70 text-gold-light cursor-pointer"
+                >
+                  اقلبي الكارت ↩
+                </button>
+              </div>
+
+              <div class="relative rounded-2xl overflow-hidden border border-gold/30 bg-black flex-1 flex items-center justify-center">
+                <video
+                  id="gift-video"
+                  controls
+                  muted
+                  playsinline
+                  preload="none"
+                  class="w-full h-full max-h-[250px] object-contain bg-black block"
+                >
+                  <source src="https://files.catbox.moe/1drc8a.mp4" type="video/mp4" />
+                  المتصفح لا يدعم تشغيل الفيديو.
+                </video>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+                <span class="text-xs text-gold-light/75">صوت الفيديو مكتوم تلقائياً • أغنية إليسا مستمرة</span>
+                <button
+                  id="fullscreen-video-btn"
+                  type="button"
+                  class="px-4 py-1.5 rounded-full font-bold text-xs border border-gold/50 text-gold-light bg-midnight/70 hover:bg-plum/85 transition-all cursor-pointer"
+                >
+                  ملء الشاشة
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details class="glass-card rounded-2xl mt-4 px-4 py-3 border-gold/25 text-right">
+          <summary class="cursor-pointer text-xs sm:text-sm text-gold-light/85 font-medium select-none">
+            خيارات بديلة للفيديو (ملف من جهازك أو رابط مباشر في حال تعذّر التحميل)
+          </summary>
+          <div class="pt-3 space-y-3 text-xs sm:text-sm">
+            <div>
+              <label for="local-video-input" class="block text-gold-light/80 mb-1">اختاري فيديو من جهازك:</label>
+              <input id="local-video-input" type="file" accept="video/*" class="block w-full text-xs text-gold-light/80" />
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="custom-video-url" type="url" placeholder="أو الصقي رابط فيديو مباشر (.mp4)" class="flex-1 rounded-xl bg-midnight/70 border border-gold/30 px-3 py-2 text-gold-light outline-none" />
+              <button id="apply-video-url-btn" type="button" class="btn-gold px-4 py-2 rounded-xl font-bold text-xs cursor-pointer">تشغيل الرابط</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 4. WISH TO THE STARS -->
+    <section class="py-10 sm:py-14">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 max-w-2xl mx-auto text-center border-gold/35">
+        <span class="text-rosegold text-sm tracking-widest">✦ نجمة 2027 ✦</span>
+        <h2 class="font-amiri text-3xl sm:text-4xl font-bold gold-text mt-2 mb-3">ابعتي أمنيتك للسماء</h2>
+        <p class="text-gold-light/75 text-sm sm:text-base mb-6">اكتبي أمنيتك للسنة الجديدة وسيبيها تطير وسط النجوم</p>
+
+        <form id="wish-form" class="space-y-4">
+          <textarea
+            id="wish-input"
+            rows="3"
+            placeholder="اكتبي أمنيتك هنا..."
+            class="w-full rounded-2xl bg-midnight/70 border border-gold/30 focus:border-gold focus:ring-2 focus:ring-gold/25 outline-none p-4 text-gold-light placeholder-gold-light/40 text-right resize-none transition-all"
+          ></textarea>
+          <button
+            type="submit"
+            class="btn-gold w-full sm:w-auto px-8 py-3 rounded-full font-bold text-base shadow-lg cursor-pointer"
+          >
+            ابعتي الأمنية للنجوم ✨
+          </button>
+        </form>
+
+        <p id="wish-feedback" class="hidden text-rosegold font-medium mt-4 text-sm sm:text-base">
+          أمنيتك وصلت للنجوم... وإن شاء الله تتحقق في 2027 ✨
+        </p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="pt-10 pb-6 text-center border-t border-gold/15">
+      <p class="font-amiri text-xl sm:text-2xl gold-text">مع كل الحب 🤍 | سنة جديدة سعيدة 2027</p>
+    </footer>
+  </main>
+
+  <script>
+    // ==========================================
+    // 0. Background Music (إليسا - حكايتي معاك @ 50%)
+    // ==========================================
+    const bgMusic = document.getElementById('bg-music');
+    const audioPill = document.getElementById('audio-pill');
+    const audioPillLabel = document.getElementById('audio-pill-label');
+    const audioTapHint = document.getElementById('audio-tap-hint');
+    const introOverlay = document.getElementById('intro-overlay');
+    const enterSiteBtn = document.getElementById('enter-site-btn');
+
+    bgMusic.volume = 0.5;
+
+    function syncAudioPill() {
+      audioPill.classList.remove('playing', 'muted', 'needs-tap');
+      if (!bgMusic.paused && !bgMusic.muted) {
+        audioPill.classList.add('playing');
+        audioPillLabel.textContent = 'الأغنية شغالة • إيقاف';
+        audioTapHint.classList.add('hidden');
+      } else if (!bgMusic.paused && bgMusic.muted) {
+        audioPill.classList.add('muted', 'needs-tap');
+        audioPillLabel.textContent = 'مكتوم';
+        audioTapHint.classList.remove('hidden');
+      } else {
+        audioPill.classList.add('needs-tap');
+        audioPillLabel.textContent = 'تشغيل الأغنية';
+        audioTapHint.classList.remove('hidden');
+      }
+    }
+
+    function startBackgroundMusic() {
+      bgMusic.muted = false;
+      bgMusic.volume = 0.5;
+      bgMusic.play().then(syncAudioPill).catch(syncAudioPill);
+    }
+
+    enterSiteBtn.addEventListener('click', () => {
+      introOverlay.classList.add('hidden-overlay');
+      startBackgroundMusic();
+      launchFireworkBurst(window.innerWidth * 0.5, window.innerHeight * 0.35);
+    });
+
+    audioPill.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (bgMusic.paused) {
+        startBackgroundMusic();
+      } else if (bgMusic.muted) {
+        bgMusic.muted = false;
+        bgMusic.volume = 0.5;
+        syncAudioPill();
+      } else {
+        bgMusic.pause();
+        syncAudioPill();
+      }
+    });
+
+    ['play', 'pause', 'volumechange', 'stalled', 'waiting'].forEach((evt) => {
+      bgMusic.addEventListener(evt, syncAudioPill);
+    });
+
+    // ==========================================
+    // 1. Live Countdown to January 1, 2027
+    // ==========================================
+    const targetDate = new Date('2027-01-01T00:00:00').getTime();
+
+    function updateCountdown() {
+      const distance = targetDate - Date.now();
+      const grid = document.getElementById('countdown-grid');
+      const message = document.getElementById('new-year-message');
+
+      if (distance <= 0) {
+        grid.classList.add('hidden');
+        message.classList.remove('hidden');
+        return;
+      }
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      document.getElementById('days').textContent = String(days).padStart(2, '0');
+      document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // ==========================================
+    // 2. Interactive Envelope Toggle
+    // ==========================================
+    const envelope = document.getElementById('envelope');
+    const envelopeHint = document.getElementById('envelope-hint');
+
+    envelope.addEventListener('click', () => {
+      envelope.classList.toggle('envelope-open');
+      if (envelope.classList.contains('envelope-open')) {
+        envelopeHint.textContent = 'بحبك دايماً وأبداً 🤍 (اضغطي للإغلاق)';
+        launchFireworkBurst(window.innerWidth * 0.5, window.innerHeight * 0.35);
+      } else {
+        envelopeHint.textContent = 'اضغطي على الظرف لفتح الرسالة ✨';
+      }
+    });
+
+    // ==========================================
+    // 3. Memory Cards (Click-only)
+    // ==========================================
+    function toggleMemoryCard(cardEl) {
+      cardEl.classList.toggle('flipped');
+    }
+
+    function handleCardKey(event, cardEl) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        toggleMemoryCard(cardEl);
+      }
+    }
+
+    // ==========================================
+    // 4. Gift Card Flip (Video ALWAYS Muted, never touches bgMusic)
+    // ==========================================
+    const giftCard = document.querySelector('#best-gift .flip-card-lg');
+    const giftVideo = document.getElementById('gift-video');
+    const fullscreenVideoBtn = document.getElementById('fullscreen-video-btn');
+    const localVideoInput = document.getElementById('local-video-input');
+    const customVideoUrlInput = document.getElementById('custom-video-url');
+    const applyVideoUrlBtn = document.getElementById('apply-video-url-btn');
+
+    function enforceVideoMute() {
+      giftVideo.muted = true;
+      giftVideo.volume = 0;
+    }
+
+    enforceVideoMute();
+    giftVideo.addEventListener('volumechange', enforceVideoMute);
+
+    function toggleGiftCard(forceState) {
+      const nextFlipped = typeof forceState === 'boolean'
+        ? forceState
+        : !giftCard.classList.contains('flipped');
+      giftCard.classList.toggle('flipped', nextFlipped);
+
+      if (nextFlipped) {
+        enforceVideoMute();
+        if (giftVideo.readyState === 0) giftVideo.load();
+        giftVideo.play().catch(() => {});
+      } else {
+        giftVideo.pause();
+      }
+    }
+
+    function handleGiftKey(event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        toggleGiftCard();
+      }
+    }
+
+    fullscreenVideoBtn.addEventListener('click', () => {
+      if (giftVideo.requestFullscreen) giftVideo.requestFullscreen();
+      else if (giftVideo.webkitEnterFullscreen) giftVideo.webkitEnterFullscreen();
+    });
+
+    localVideoInput.addEventListener('change', () => {
+      const file = localVideoInput.files && localVideoInput.files[0];
+      if (!file) return;
+      giftVideo.src = URL.createObjectURL(file);
+      enforceVideoMute();
+      giftVideo.play().catch(() => {});
+    });
+
+    applyVideoUrlBtn.addEventListener('click', () => {
+      const url = customVideoUrlInput.value.trim();
+      if (!url) return;
+      giftVideo.src = url;
+      enforceVideoMute();
+      giftVideo.play().catch(() => {});
+    });
+
+    // ==========================================
+    // 5. Wish Floating Animation
+    // ==========================================
+    const wishForm = document.getElementById('wish-form');
+    const wishInput = document.getElementById('wish-input');
+    const wishFeedback = document.getElementById('wish-feedback');
+
+    wishForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = wishInput.value.trim();
+      if (!text) return;
+
+      const floater = document.createElement('div');
+      floater.className = 'floating-wish font-amiri text-xl sm:text-3xl font-bold gold-text px-5 py-2 rounded-full bg-midnight/75 backdrop-blur-md border border-gold/40';
+      floater.textContent = `✨ ${text} ✨`;
+      floater.style.left = '50%';
+      floater.style.top = '75%';
+      document.body.appendChild(floater);
+
+      wishInput.value = '';
+      wishFeedback.classList.remove('hidden');
+
+      launchFireworkBurst(window.innerWidth * 0.35, window.innerHeight * 0.25);
+      launchFireworkBurst(window.innerWidth * 0.65, window.innerHeight * 0.28);
+
+      setTimeout(() => floater.remove(), 4200);
+    });
+
+    // ==========================================
+    // 6. Lightweight Sky Canvas (Stars & Fireworks)
+    // ==========================================
+    const canvas = document.getElementById('sky-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const stars = Array.from({ length: 55 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 1.3 + 0.4,
+      alpha: Math.random(),
+      speed: Math.random() * 0.01 + 0.004,
+    }));
+
+    const particles = [];
+    const fireworkColors = ['#f5c97a', '#ffe8b8', '#e8a598', '#ff6fa3', '#c084fc'];
+
+    function launchFireworkBurst(x, y) {
+      const count = 24;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
+        const speed = Math.random() * 3.4 + 1.1;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: Math.random() * 0.02 + 0.015,
+          r: Math.random() * 1.9 + 0.9,
+          color: fireworkColors[Math.floor(Math.random() * fireworkColors.length)],
+        });
+      }
+    }
+
+    document.getElementById('fireworks-btn').addEventListener('click', () => {
+      for (let i = 0; i < 2; i++) {
+        setTimeout(() => {
+          launchFireworkBurst(width * (0.25 + Math.random() * 0.5), height * (0.2 + Math.random() * 0.35));
+        }, i * 240);
+      }
+    });
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (const s of stars) {
+        s.alpha += s.speed;
+        if (s.alpha >= 1 || s.alpha <= 0.2) s.speed = -s.speed;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 240, 210, ${s.alpha})`;
+        ctx.fill();
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.alpha;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = () => {
+      animate();
+      syncAudioPill();
+    };
+  </script>
+</body>
+</html>
